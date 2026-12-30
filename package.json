@@ -1,0 +1,14 @@
+{
+  "name": "beat-the-gps",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Beat the GPS: a one-thumb taxi mini game for the web (three.js)",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "bundle": "node tools/bundle.mjs"
+  },
+  "dependencies": {
+    "three": "^0.186.1"
+  }
+}

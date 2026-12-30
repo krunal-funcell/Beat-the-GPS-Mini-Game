@@ -1,0 +1,2 @@
+import {chrome} from './cdp.mjs'; const c=await chrome({port:9650}); await c.open('http://127.0.0.1:8126/?rec=1');
+await c.run('for(let i=0;i<48*60;i++)game.step(1/60,false);1'); const e=await c.run('JSON.stringify(events)'); console.log(JSON.parse(e).filter((x)=>!['token','swipe'].includes(x.type)).map((x)=>x.t.toFixed(1) + ' ' + x.type + (x.s ? '@' + x.s + '/' + x.l : '')).join(' | ')); console.log(await c.run('JSON.stringify(game.state)')); await c.close();

@@ -1,0 +1,7 @@
+// node tools/record.mjs from to part fps : records the autopilot run between two seconds. Same steps every time, so parts fit together
+import {chrome} from './cdp.mjs'; import {spawn} from 'node:child_process'; import {writeFileSync} from 'node:fs';
+const [from,to,part,fps]=process.argv.slice(2).map(Number),c=await chrome({port:9800 + part}),t0=Date.now(); if (!await c.open('http://127.0.0.1:8126/?rec=1')) throw new Error(c.logs.join('\n'));
+const A=Math.round(from*fps),B=Math.round(to*fps),pre=30,dt=1/fps; await c.run(`for(let i=0;i<${A};i++)game.step(${dt},i>=${A - pre});1`);
+const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','veryfast','-crf','14','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709:out_range=tv',`out/part${part}.mp4`],{stdio:['pipe','inherit','inherit']}),speed=[];
+for (let i=A; i < B; i++) {speed.push(await c.run(`game.step(${dt});game.renderer.getContext().finish();+game.state.v.toFixed(2)`)); const b=await c.shot({quality:95}); if (!ff.stdin.write(b)) await new Promise((r)=>ff.stdin.once('drain',r));}
+ff.stdin.end(); await new Promise((r)=>ff.once('close',r)); writeFileSync(`out/part${part}.json`,JSON.stringify({speed,events:await c.run('events')})); console.log('part',part,B - A,'frames',((Date.now() - t0)/1000).toFixed(0) + ' s',c.logs.filter((x)=>!/X3595|X4122/.test(x)).join('\n') || 'no errors'); await c.close();

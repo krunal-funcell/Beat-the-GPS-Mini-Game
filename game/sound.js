@@ -1,0 +1,8 @@
+// Plays the files in game/audio. window.AUDIO holds them as data URLs in the one-file build
+export class Sound {
+	start() {if (this.c) {this.music('race'); return;} try {this.c=new AudioContext(); this.b={}; this.out=this.c.createGain(); this.out.gain.value=.8; this.out.connect(this.c.destination); this.load=this.fetchAll();} catch {}}
+	async fetchAll() {const base=window.AUDIO ? '' : new URL('./game/audio/',document.baseURI).href,map=window.AUDIO ?? await fetch(base + 'list.json').then((r)=>r.json()).catch(()=>({})); await Promise.all(Object.entries(map).map(async ([k,f])=>{try {const r=await fetch(window.AUDIO ? f : base + f); this.b[k]=await this.c.decodeAudioData(await r.arrayBuffer());} catch {}})); this.music('race'); const e=this.b.engine; if (e) {this.e=this.c.createBufferSource(); this.e.buffer=e; this.e.loop=true; this.eg=this.c.createGain(); this.eg.gain.value=0; this.e.connect(this.eg).connect(this.out); this.e.start();}}
+	music(k) {this.m?.stop(); this.m=null; const b=this.b?.[k]; if (!b) return; const s=this.m=this.c.createBufferSource(),g=this.c.createGain(); s.buffer=b; s.loop=true; g.gain.value=.5; s.connect(g).connect(this.out); s.start();}
+	play(type,{n=0}={}) {const b=this.b?.[type]; if (!b) return; if (type === 'finish') {this.m?.stop(); this.m=null;} const s=this.c.createBufferSource(),g=this.c.createGain(); s.buffer=b; if (type === 'token') s.playbackRate.value=2**([0,2,4,7,9][n % 5]/12); g.gain.value={token:.45,swipe:.4,near:.5}[type] ?? .7; s.connect(g).connect(this.out); s.start();}
+	engine(v,n,mode) {if (!this.e) return; this.e.playbackRate.value=.65 + v/60 + n*.15; this.eg.gain.value=mode === 'end' ? 0 : .1 + v/400;}
+}

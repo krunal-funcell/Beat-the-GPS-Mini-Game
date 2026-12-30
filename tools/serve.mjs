@@ -1,0 +1,4 @@
+// A tiny file server for this folder only
+import {createServer} from 'node:http'; import {readFile} from 'node:fs/promises'; import {extname,resolve,sep} from 'node:path'; import {fileURLToPath} from 'node:url';
+const root=resolve(fileURLToPath(new URL('..',import.meta.url))),mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.ttf':'font/ttf','.mp3':'audio/mpeg','.wav':'audio/wav'},port=+(process.argv[2] ?? 8126);
+createServer(async (q,r)=>{try {const p=resolve(root,'.' + decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html')); if (p !== root && !p.startsWith(root + sep)) throw 0; const b=await readFile(p); r.writeHead(200,{'content-type':mime[extname(p)] ?? 'application/octet-stream','cache-control':'no-store'}); r.end(b);} catch {r.writeHead(404); r.end();}}).listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:' + port));

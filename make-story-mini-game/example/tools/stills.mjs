@@ -1,0 +1,7 @@
+// node tools/stills.mjs name t1,t2,... : a contact sheet of the autopilot run at those seconds
+import {chrome} from './cdp.mjs'; import {writeFileSync,mkdirSync} from 'node:fs'; import {execFileSync} from 'node:child_process';
+mkdirSync('shots',{recursive:true}); const [name,times,cols='4',scale='405']=process.argv.slice(2),ts=times.split(',').map(Number),c=await chrome({port:9400 + Math.floor(Math.random()*200)}),t0=Date.now();
+const ok=await c.open('http://127.0.0.1:8126/?rec=1'); console.log('open',ok,Date.now() - t0,'ms'); const files=[]; let now=0; const dt=1/30;
+if (ok) for (const [i,t] of ts.entries()) {const n=Math.round((t - now)/dt); if (n > 0) await c.run(`for(let i=0;i<${n};i++)game.step(${dt},i>${n - 14});game.renderer.getContext().finish();JSON.stringify(game.state)`).then((s)=>console.log(t,s)); now=t; const f=`shots/_${name}_${i}.jpg`; writeFileSync(f,await c.shot()); files.push(f);}
+console.log(c.logs.slice(0,8).join('\n') || 'no console errors'); console.log(Date.now() - t0,'ms'); await c.close();
+if (files.length) execFileSync('ffmpeg',['-v','error','-y',...files.flatMap((f)=>['-i',f]),'-filter_complex',(files.length > 1 ? files.map((_,i)=>`[${i}]scale=${scale}:-1[a${i}];`).join('') + files.map((_,i)=>`[a${i}]`).join('') + `xstack=inputs=${files.length}:fill=black:layout=` + files.map((_,i)=>{const x=i % cols,y=Math.floor(i/cols),r=(n,k)=>n ? Array(n).fill(k).join('+') : '0'; return r(x,'w0') + '_' + r(y,'h0');}).join('|') : `[0]scale=${scale}:-1`),`shots/${name}.jpg`]);

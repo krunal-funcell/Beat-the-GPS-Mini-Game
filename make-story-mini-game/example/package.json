@@ -1,0 +1,5 @@
+{
+  "name": "story-mini-game-example", "private": true, "type": "module",
+  "scripts": {"serve": "node tools/serve.mjs", "sim": "node tools/sim.mjs", "stills": "node tools/stills.mjs", "controls": "node tools/controls.mjs", "video": "node tools/video.mjs", "bundle": "node tools/bundle.mjs", "onefile": "node tools/onefile.mjs"},
+  "dependencies": {"three": "0.186.1"}
+}
